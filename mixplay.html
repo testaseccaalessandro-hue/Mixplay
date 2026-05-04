@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>MixPlay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0c0c0c; --surface: #161616; --surface2: #202020; --surface3: #2c2c2c;
+  --border: #2a2a2a; --text: #f2f2f2; --text2: #888; --text3: #444;
+  --sp: #1db954; --yt: #ff2d2d; --sc: #ff5500;
+  --font: 'DM Sans', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; }
+body { background: var(--bg); color: var(--text); font-family: var(--font); display: flex; flex-direction: column; height: 100dvh; }
+
+.screen { display: none; flex-direction: column; flex: 1; overflow: hidden; }
+.screen.active { display: flex; }
+
+/* AUTH */
+#auth-screen { align-items: center; justify-content: center; padding: 32px 20px; gap: 0; text-align: center; overflow-y: auto; background: radial-gradient(ellipse at 50% 0%, #1db95412 0%, transparent 60%), var(--bg); }
+.auth-logo { font-size: 36px; font-weight: 700; letter-spacing: -1px; margin-bottom: 6px; }
+.auth-logo em { color: var(--sp); font-style: normal; }
+.auth-tagline { font-size: 14px; color: var(--text2); margin-bottom: 36px; line-height: 1.5; }
+.auth-card { width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 12px; text-align: left; }
+.auth-card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.auth-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.auth-card-header h3 { font-size: 15px; font-weight: 600; }
+.auth-badge { margin-left: auto; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 20px; text-transform: uppercase; }
+.badge-need { background: #3a1a1a; color: #ff7070; }
+.badge-auto { background: var(--surface3); color: var(--text2); }
+.auth-desc { font-size: 13px; color: var(--text2); line-height: 1.6; }
+.auth-desc a { color: var(--sp); text-decoration: none; font-weight: 600; }
+.auth-desc code { background: var(--surface2); padding: 2px 6px; border-radius: 4px; font-size: 11px; color: var(--sp); font-family: monospace; word-break: break-all; }
+.sp-input { width: 100%; background: var(--surface2); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 11px 14px; font-size: 14px; font-family: monospace; outline: none; margin-top: 12px; transition: border-color 0.2s; }
+.sp-input:focus { border-color: var(--sp); }
+.sp-input::placeholder { color: var(--text3); font-family: var(--font); }
+.btn-main { width: 100%; max-width: 420px; background: var(--sp); color: #000; font-weight: 700; border: none; border-radius: 50px; padding: 17px; font-size: 15px; cursor: pointer; font-family: var(--font); margin-top: 8px; }
+.btn-main:active { opacity: 0.85; }
+.auth-note { font-size: 11px; color: var(--text3); margin-top: 14px; max-width: 380px; line-height: 1.5; }
+
+/* SP LOGIN */
+#sp-login-screen { align-items: center; justify-content: center; padding: 32px 24px; gap: 16px; text-align: center; background: radial-gradient(ellipse at 50% 0%, #1db95412 0%, transparent 60%), var(--bg); }
+#sp-login-screen h2 { font-size: 24px; font-weight: 700; }
+#sp-login-screen p { font-size: 14px; color: var(--text2); line-height: 1.6; max-width: 320px; }
+
+/* PLAYER */
+#player-screen { background: var(--bg); }
+.top-bar { display: flex; align-items: center; padding: 16px 20px 8px; gap: 10px; flex-shrink: 0; }
+.top-logo { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; }
+.top-logo em { color: var(--sp); font-style: normal; }
+.top-pl-name { flex: 1; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+
+.pills { display: flex; gap: 6px; padding: 0 20px 10px; overflow-x: auto; flex-shrink: 0; }
+.pills::-webkit-scrollbar { display: none; }
+.pill { display: flex; align-items: center; gap: 5px; padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; flex-shrink: 0; border: 1px solid var(--border); color: var(--text3); cursor: pointer; }
+.pill.on { border-color: currentColor; }
+.pill.sp { color: var(--sp); } .pill.yt { color: var(--yt); } .pill.sc { color: var(--sc); }
+.pill-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+.pl-tabs { display: flex; gap: 6px; padding: 0 20px 10px; overflow-x: auto; flex-shrink: 0; }
+.pl-tabs::-webkit-scrollbar { display: none; }
+.pl-tab { flex-shrink: 0; padding: 7px 16px; border-radius: 20px; font-size: 13px; font-weight: 500; cursor: pointer; border: 1px solid var(--border); color: var(--text2); background: transparent; font-family: var(--font); white-space: nowrap; }
+.pl-tab.active { background: var(--sp); border-color: var(--sp); color: #000; font-weight: 700; }
+.pl-tab-add { flex-shrink: 0; padding: 7px 14px; border-radius: 20px; font-size: 13px; cursor: pointer; border: 1px dashed var(--border); color: var(--text3); background: transparent; font-family: var(--font); }
+
+.track-list { flex: 1; overflow-y: auto; padding: 2px 0; }
+.track-list::-webkit-scrollbar { width: 3px; }
+.track-list::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 2px; }
+
+.track-item { display: flex; align-items: center; gap: 12px; padding: 10px 20px; cursor: pointer; border-radius: 8px; margin: 1px 8px; transition: background 0.1s; }
+.track-item:active { background: var(--surface); }
+.track-item.playing { background: var(--surface2); }
+.track-thumb-wrap { position: relative; flex-shrink: 0; }
+.track-thumb { width: 46px; height: 46px; border-radius: 6px; object-fit: cover; background: var(--surface3); display: block; }
+.track-thumb-ph { width: 46px; height: 46px; border-radius: 6px; background: var(--surface3); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+.playing-ind { position: absolute; inset: 0; border-radius: 6px; background: #0009; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+.track-body { flex: 1; overflow: hidden; }
+.track-title { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.track-item.playing .track-title { color: var(--sp); }
+.track-sub { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+.track-artist { font-size: 12px; color: var(--text2); }
+.plat-badge { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 10px; }
+.plat-badge.spotify { background: #1a3a22; color: var(--sp); }
+.plat-badge.youtube { background: #2a1515; color: var(--yt); }
+.plat-badge.soundcloud { background: #2a1a10; color: var(--sc); }
+.track-del { background: transparent; border: none; color: var(--text3); padding: 8px; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; }
+@media (pointer: fine) { .track-del { opacity: 0; } .track-item:hover .track-del { opacity: 1; } }
+
+.empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; padding: 40px 24px; color: var(--text3); gap: 10px; text-align: center; }
+.empty-state .big { font-size: 48px; }
+.empty-state p { font-size: 14px; line-height: 1.6; }
+
+.add-panel { background: var(--surface); border-top: 1px solid var(--border); padding: 16px 20px; flex-shrink: 0; display: none; flex-direction: column; gap: 10px; }
+.add-panel.open { display: flex; }
+.add-panel-title { font-size: 14px; font-weight: 600; }
+.add-input { width: 100%; background: var(--surface2); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 12px 14px; font-size: 14px; font-family: var(--font); outline: none; transition: border-color 0.2s; }
+.add-input:focus { border-color: var(--sp); }
+.add-input::placeholder { color: var(--text3); }
+.add-row { display: flex; gap: 8px; }
+.add-row .add-input { flex: 1; }
+.add-actions { display: flex; gap: 8px; }
+.btn-confirm { background: var(--sp); color: #000; font-weight: 700; border: none; border-radius: 20px; padding: 11px 22px; font-size: 14px; cursor: pointer; font-family: var(--font); }
+.btn-cancel { background: transparent; color: var(--text2); border: 1px solid var(--border); border-radius: 20px; padding: 11px 18px; font-size: 14px; cursor: pointer; font-family: var(--font); }
+.add-err { font-size: 12px; color: #ff7070; }
+
+.action-bar { display: flex; gap: 8px; padding: 10px 20px 6px; flex-shrink: 0; border-top: 1px solid var(--border); }
+.act-btn { flex: 1; background: var(--surface); border: 1px solid var(--border); color: var(--text2); border-radius: 10px; padding: 10px 8px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: var(--font); display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.act-btn:active { background: var(--surface2); }
+.act-btn.primary { border-color: var(--sp); color: var(--sp); background: #1db95410; }
+
+/* NOW PLAYING */
+.now-playing { flex-shrink: 0; background: var(--surface); border-top: 1px solid var(--border); padding: 12px 20px; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+.np-top { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.np-thumb { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; background: var(--surface3); flex-shrink: 0; box-shadow: 0 4px 16px #0006; }
+.np-thumb-ph { width: 48px; height: 48px; border-radius: 8px; background: var(--surface3); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+.np-info { flex: 1; overflow: hidden; }
+.np-title { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.np-artist { font-size: 13px; color: var(--text2); margin-top: 1px; }
+.np-plat { font-size: 11px; font-weight: 700; margin-top: 3px; }
+.np-plat.spotify { color: var(--sp); } .np-plat.youtube { color: var(--yt); } .np-plat.soundcloud { color: var(--sc); }
+
+.prog-wrap { position: relative; height: 3px; background: var(--surface3); border-radius: 2px; margin-bottom: 4px; cursor: pointer; }
+.prog-fill { height: 100%; background: var(--text2); border-radius: 2px; width: 0%; pointer-events: none; }
+.prog-times { display: flex; justify-content: space-between; font-size: 10px; color: var(--text3); font-family: monospace; margin-bottom: 10px; }
+
+.np-controls { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.ctrl { background: transparent; border: none; color: var(--text2); cursor: pointer; padding: 8px; border-radius: 50%; display: flex; align-items: center; transition: color 0.15s; }
+.ctrl:active { color: var(--text); }
+.ctrl-play { width: 52px; height: 52px; border-radius: 50%; background: var(--text); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.ctrl-play:active { transform: scale(0.94); }
+
+.np-vol { display: flex; align-items: center; gap: 8px; }
+.vol-icon { color: var(--text3); flex-shrink: 0; }
+input[type=range] { flex: 1; -webkit-appearance: none; height: 3px; background: var(--surface3); border-radius: 2px; outline: none; cursor: pointer; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--text); }
+
+/* MODAL */
+.modal-overlay { position: fixed; inset: 0; z-index: 500; background: #000b; display: flex; align-items: flex-end; }
+.modal-overlay.hidden { display: none; }
+.modal { background: var(--surface); border-radius: 20px 20px 0 0; padding: 20px 20px 40px; width: 100%; border-top: 1px solid var(--border); }
+.modal-handle { width: 36px; height: 4px; background: var(--surface3); border-radius: 2px; margin: 0 auto 20px; }
+.modal h3 { font-size: 18px; font-weight: 700; margin-bottom: 16px; }
+.modal-actions { display: flex; gap: 8px; margin-top: 14px; }
+
+/* TOAST */
+.toast { position: fixed; bottom: 180px; left: 50%; transform: translateX(-50%) translateY(8px); background: var(--surface3); color: var(--text); padding: 10px 20px; border-radius: 10px; font-size: 13px; z-index: 9999; opacity: 0; transition: opacity 0.25s, transform 0.25s; pointer-events: none; white-space: nowrap; box-shadow: 0 4px 20px #0008; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+#yt-hidden { position: fixed; width: 1px; height: 1px; bottom: 0; right: 0; opacity: 0.01; pointer-events: none; z-index: -1; }
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="auth-screen" class="screen">
+  <div class="auth-logo"><em>Mix</em>Play</div>
+  <div class="auth-tagline">Spotify · YouTube · SoundCloud<br>Una sola playlist, tutte le piattaforme.</div>
+
+  <div class="auth-card">
+    <div class="auth-card-header">
+      <div class="auth-dot" style="background:var(--sp)"></div>
+      <h3>Spotify</h3>
+      <span class="auth-badge badge-need">Richiesto</span>
+    </div>
+    <div class="auth-desc">
+      Vai su <a href="https://developer.spotify.com/dashboard" target="_blank">developer.spotify.com/dashboard</a>
+      → Crea app → copia il <strong>Client ID</strong>.<br><br>
+      In "Redirect URIs" aggiungi esattamente:<br>
+      <code id="redirect-display">caricamento...</code>
+    </div>
+    <input class="sp-input" id="sp-id-in" placeholder="Client ID Spotify" autocomplete="off" spellcheck="false">
+  </div>
+
+  <div class="auth-card">
+    <div class="auth-card-header">
+      <div class="auth-dot" style="background:var(--yt)"></div>
+      <h3>YouTube</h3>
+      <span class="auth-badge badge-auto">Automatico ✓</span>
+    </div>
+    <div class="auth-desc">Nessuna configurazione richiesta.</div>
+  </div>
+
+  <div class="auth-card">
+    <div class="auth-card-header">
+      <div class="auth-dot" style="background:var(--sc)"></div>
+      <h3>SoundCloud</h3>
+      <span class="auth-badge badge-auto">Opzionale</span>
+    </div>
+    <div class="auth-desc">
+      <a href="https://soundcloud.com/you/apps" target="_blank">soundcloud.com/you/apps</a>
+      → Crea app → Client ID
+    </div>
+    <input class="sp-input" id="sc-id-in" placeholder="Client ID SoundCloud (opzionale)" autocomplete="off" spellcheck="false">
+  </div>
+
+  <button class="btn-main" onclick="saveConfig()">Inizia →</button>
+  <div class="auth-note">Credenziali salvate solo nel tuo browser. Nessun server esterno.</div>
+</div>
+
+<!-- SPOTIFY LOGIN -->
+<div id="sp-login-screen" class="screen">
+  <div style="font-size:56px">🎵</div>
+  <h2>Accedi a Spotify</h2>
+  <p>Autorizza MixPlay una volta sola.<br>L'app Spotify rimane in background — MixPlay la controlla da qui senza aprirla.</p>
+  <button class="btn-main" onclick="doSpotifyLogin()" style="max-width:320px">Accedi con Spotify</button>
+  <div style="font-size:12px;color:var(--text3);text-align:center;max-width:280px;line-height:1.5">Richiede Spotify Premium · Il token dura ~1 ora poi riaccedi</div>
+</div>
+
+<!-- PLAYER -->
+<div id="player-screen" class="screen">
+  <div class="top-bar">
+    <div class="top-logo"><em>Mix</em>Play</div>
+    <div class="top-pl-name" id="top-pl-name"></div>
+    <button class="ctrl" onclick="openNewPl()" style="padding:6px">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+    </button>
+  </div>
+
+  <div class="pills" id="pills"></div>
+  <div class="pl-tabs" id="pl-tabs"></div>
+  <div class="track-list" id="track-list"></div>
+
+  <div class="action-bar">
+    <button class="act-btn primary" onclick="toggleAdd()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+      Aggiungi
+    </button>
+    <button class="act-btn" onclick="skipPrev()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+      Prec.
+    </button>
+    <button class="act-btn" onclick="skipNext()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+      Succ.
+    </button>
+  </div>
+
+  <div class="add-panel" id="add-panel">
+    <div class="add-panel-title">Aggiungi traccia</div>
+    <input class="add-input" id="add-url" type="url" placeholder="Link Spotify, YouTube o SoundCloud...">
+    <div class="add-row">
+      <input class="add-input" id="add-title" placeholder="Titolo (auto)">
+      <input class="add-input" id="add-artist" placeholder="Artista (auto)">
+    </div>
+    <div id="add-err" class="add-err"></div>
+    <div class="add-actions">
+      <button class="btn-confirm" onclick="addTrack()">Aggiungi</button>
+      <button class="btn-cancel" onclick="closeAdd()">Annulla</button>
+    </div>
+  </div>
+
+  <div class="now-playing">
+    <div class="np-top">
+      <div class="np-thumb-ph" id="np-art">🎵</div>
+      <div class="np-info">
+        <div class="np-title" id="np-title" style="color:var(--text3)">Nessuna traccia</div>
+        <div class="np-artist" id="np-artist"></div>
+        <div class="np-plat" id="np-plat"></div>
+      </div>
+    </div>
+    <div class="prog-wrap" id="prog-wrap" onclick="seekClick(event)">
+      <div class="prog-fill" id="prog-fill"></div>
+    </div>
+    <div class="prog-times"><span id="t-cur">0:00</span><span id="t-tot">0:00</span></div>
+    <div class="np-controls">
+      <button class="ctrl" id="shuf-btn" onclick="toggleShuffle()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10.59 9.17 5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
+      </button>
+      <button class="ctrl" onclick="skipPrev()">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+      </button>
+      <button class="ctrl-play" id="play-btn" onclick="togglePlay()">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="#000" id="play-icon"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+      <button class="ctrl" onclick="skipNext()">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+      </button>
+      <button class="ctrl" id="rep-btn" onclick="toggleRepeat()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>
+      </button>
+    </div>
+    <div class="np-vol">
+      <svg class="vol-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+      <input type="range" id="vol" min="0" max="1" step="0.02" value="0.8" oninput="setVol(this.value)">
+      <svg class="vol-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM16.5 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+    </div>
+  </div>
+</div>
+
+<!-- New playlist modal -->
+<div class="modal-overlay hidden" id="pl-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>Nuova playlist</h3>
+    <input class="add-input" id="new-pl-name" placeholder="Nome..." style="width:100%">
+    <div class="modal-actions">
+      <button class="btn-confirm" style="flex:1" onclick="createPl()">Crea</button>
+      <button class="btn-cancel" onclick="closePlModal()">Annulla</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="yt-hidden"><div id="yt-player"></div></div>
+
+<script>
+// ─── CONFIG ────────────────────────────────────────────────
+const SP_ID_DEFAULT = '769ca9a2afe8454d832189a7d26fd808';
+const BASE_URL = location.href.split('?')[0].split('#')[0];
+
+let cfg = { spId: SP_ID_DEFAULT, scId: '' };
+let pls = [], activePl = null;
+let curIdx = null, playing = false, shuffle = false, repeat = false, vol = 0.8, platform = null;
+let spToken = null, spDevices = [], spDev = null, spPollT = null, spCurId = null;
+let ytP = null, ytOk = false;
+let scP = null, scDur = 0;
+let progT = null;
+
+// ─── BOOT ──────────────────────────────────────────────────
+document.getElementById('redirect-display').textContent = BASE_URL;
+
+addEventListener('DOMContentLoaded', () => {
+  // OAuth callback
+  if (location.hash.includes('access_token')) {
+    const p = new URLSearchParams(location.hash.replace('#',''));
+    const tok = p.get('access_token');
+    if (tok) { localStorage.setItem('mp_tok', tok); history.replaceState({}, '', location.pathname); toast('Spotify connesso ✓'); }
+  }
+  // Load cfg
+  try { const c = JSON.parse(localStorage.getItem('mp_cfg')||'{}'); if (c.spId) cfg = c; } catch(e) {}
+  cfg.spId = cfg.spId || SP_ID_DEFAULT;
+  document.getElementById('sp-id-in').value = cfg.spId;
+  document.getElementById('sc-id-in').value = cfg.scId || '';
+
+  spToken = localStorage.getItem('mp_tok');
+  loadData();
+  initYT();
+  if (cfg.scId) initSC();
+
+  if (spToken) { show('player-screen'); fetchDevs(); }
+  else { show('sp-login-screen'); }
+  renderAll();
+  setupMS();
+});
+
+function saveConfig() {
+  const spId = document.getElementById('sp-id-in').value.trim() || SP_ID_DEFAULT;
+  const scId = document.getElementById('sc-id-in').value.trim();
+  cfg = { spId, scId };
+  localStorage.setItem('mp_cfg', JSON.stringify(cfg));
+  if (scId) initSC();
+  show('sp-login-screen');
+}
+
+function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); document.getElementById(id).classList.add('active'); }
+
+// ─── DATA ──────────────────────────────────────────────────
+function saveData() { localStorage.setItem('mp_pls', JSON.stringify(pls)); localStorage.setItem('mp_act', activePl); }
+function loadData() {
+  try { pls = JSON.parse(localStorage.getItem('mp_pls')||'[]'); } catch(e) { pls = []; }
+  activePl = localStorage.getItem('mp_act');
+  if (!pls.length) pls = [{ id:'pl0', name:'🎧 La mia mix', tracks:[] }];
+  if (!activePl || !pls.find(p=>p.id===activePl)) activePl = pls[0].id;
+}
+function getTracks() { return pls.find(p=>p.id===activePl)?.tracks || []; }
+
+// ─── SPOTIFY ───────────────────────────────────────────────
+function doSpotifyLogin() {
+  const sc = ['streaming','user-read-email','user-read-private','user-modify-playback-state','user-read-playback-state'].join(' ');
+  location.href = `https://accounts.spotify.com/authorize?client_id=${cfg.spId}&response_type=token&redirect_uri=${encodeURIComponent(BASE_URL)}&scope=${encodeURIComponent(sc)}`;
+}
+
+async function fetchDevs() {
+  if (!spToken) return;
+  try {
+    const r = await spF('https://api.spotify.com/v1/me/player/devices');
+    if (r.status===401) { expiredSP(); return; }
+    const d = await r.json();
+    spDevices = d.devices || [];
+    spDev = spDevices.find(d=>d.is_active) || spDevices[0] || null;
+    renderPills();
+  } catch(e) {}
+}
+
+async function spPlay(trackId) {
+  if (!spToken) { toast('Accedi a Spotify'); return false; }
+  await fetchDevs();
+  if (!spDev) { toast('Apri Spotify sul telefono, avvia qualsiasi canzone, poi riprova'); return false; }
+  const r = await spF(`https://api.spotify.com/v1/me/player/play?device_id=${spDev.id}`, { method:'PUT', body: JSON.stringify({ uris:[`spotify:track:${trackId}`] }) });
+  if (r.status===401) { expiredSP(); return false; }
+  if (r.status===403) { toast('Serve Spotify Premium'); return false; }
+  if (r.status===404) { toast('Apri Spotify, avvia una canzone e riprova'); return false; }
+  spCurId = trackId;
+  startPoll();
+  return true;
+}
+
+async function spPause() { if (!spToken||!spDev) return; stopPoll(); await spF(`https://api.spotify.com/v1/me/player/pause?device_id=${spDev.id}`, {method:'PUT'}); }
+async function spResume() {
+  if (!spToken||!spDev) return;
+  const r = await spF(`https://api.spotify.com/v1/me/player/play?device_id=${spDev.id}`, {method:'PUT'});
+  if (r.status===404) { toast('Riapri Spotify e riprova'); return; }
+  startPoll();
+}
+async function spVol(v) { if (!spToken||!spDev) return; await spF(`https://api.spotify.com/v1/me/player/volume?volume_percent=${Math.round(v*100)}&device_id=${spDev.id}`,{method:'PUT'}); }
+function spF(url, opts={}) { return fetch(url,{...opts,headers:{'Authorization':`Bearer ${spToken}`,'Content-Type':'application/json',...(opts.headers||{})}}); }
+
+function startPoll() {
+  stopPoll();
+  spPollT = setInterval(async () => {
+    if (!spToken) return;
+    try {
+      const r = await spF('https://api.spotify.com/v1/me/player');
+      if (!r.ok||r.status===204) return;
+      const s = await r.json();
+      if (!s||!s.item) return;
+      const pos=s.progress_ms||0, dur=s.item.duration_ms||0;
+      updProg(pos/1000, dur/1000);
+      if (!s.is_playing && pos>0 && dur>0 && (dur-pos)<3000) { stopPoll(); setTimeout(skipNext,500); }
+    } catch(e){}
+  }, 1500);
+}
+function stopPoll() { if (spPollT) { clearInterval(spPollT); spPollT=null; } }
+function expiredSP() { localStorage.removeItem('mp_tok'); spToken=null; toast('Sessione Spotify scaduta — tocca il pill Spotify'); renderPills(); }
+
+// ─── YOUTUBE ───────────────────────────────────────────────
+function initYT() {
+  const s = document.createElement('script');
+  s.src = 'https://www.youtube.com/iframe_api';
+  document.head.appendChild(s);
+}
+window.onYouTubeIframeAPIReady = () => {
+  ytP = new YT.Player('yt-player', {
+    height:'90', width:'160',
+    playerVars:{autoplay:0,controls:0,rel:0,playsinline:1,fs:0},
+    events:{
+      onReady: ()=>{ ytOk=true; ytP.setVolume(vol*100); renderPills(); },
+      onStateChange: e=>{
+        if (e.data===YT.PlayerState.ENDED) { stopProgT(); skipNext(); }
+        if (e.data===YT.PlayerState.PLAYING) { startProgT(); }
+        if (e.data===YT.PlayerState.PAUSED) stopProgT();
+      },
+      onError: ()=>{ toast('Video YouTube non disponibile'); skipNext(); }
+    }
+  });
+};
+
+// ─── SOUNDCLOUD ────────────────────────────────────────────
+function initSC() {
+  if (window.SC) return;
+  const s = document.createElement('script');
+  s.src = 'https://connect.soundcloud.com/sdk/sdk-3.3.2.js';
+  s.onload = ()=>{ SC.initialize({client_id:cfg.scId}); renderPills(); toast('SoundCloud pronto ✓'); };
+  document.head.appendChild(s);
+}
+function scPlay(url) {
+  return new Promise((res,rej)=>{
+    if (!window.SC) { rej('SC non caricato'); return; }
+    if (scP) { try{scP.pause();scP.kill();}catch(e){} scP=null; }
+    SC.stream(url).then(p=>{
+      scP=p; p.setVolume(vol);
+      p.on('finish',()=>{ stopProgT(); skipNext(); });
+      p.on('time',t=>updProg(t/1000,(p.options?.duration||scDur)/1000));
+      p.play().then(()=>{ startProgT(); res(); }).catch(rej);
+    }).catch(rej);
+  });
+}
+
+// ─── PLAYBACK ──────────────────────────────────────────────
+async function playTrack(idx) {
+  const tracks = getTracks();
+  const t = tracks[idx];
+  if (!t) return;
+  stopAll(); stopProgT(); updProg(0,0);
+  curIdx=idx; platform=t.type; playing=false;
+  updNP(t); renderTracks();
+
+  if (t.type==='youtube') {
+    if (!ytOk) { toast('YouTube non pronto, riprova'); return; }
+    ytP.loadVideoById(t.videoId); ytP.setVolume(vol*100);
+    playing=true;
+  } else if (t.type==='spotify') {
+    const ok = await spPlay(t.trackId);
+    if (ok) playing=true;
+  } else if (t.type==='soundcloud') {
+    try { await scPlay(t.scUrl||`/tracks/${t.scTrackId}`); playing=true; }
+    catch(e) { toast('Errore SoundCloud'); }
+  }
+  updPlayUI(); updateMS(t); renderTracks();
+}
+
+function stopAll() {
+  if (ytOk&&ytP) try{ytP.stopVideo();}catch(e){}
+  if (spToken&&spDev) spPause();
+  stopPoll();
+  if (scP) try{scP.pause();}catch(e){}
+}
+
+async function togglePlay() {
+  if (curIdx===null) { const t=getTracks(); if(t.length) playTrack(0); return; }
+  if (playing) {
+    playing=false;
+    if (platform==='youtube'&&ytOk) { ytP.pauseVideo(); stopProgT(); }
+    else if (platform==='spotify') await spPause();
+    else if (platform==='soundcloud'&&scP) { scP.pause(); stopProgT(); }
+  } else {
+    playing=true;
+    if (platform==='youtube'&&ytOk) ytP.playVideo();
+    else if (platform==='spotify') await spResume();
+    else if (platform==='soundcloud'&&scP) scP.play();
+  }
+  updPlayUI();
+}
+
+function skipNext() {
+  const tracks=getTracks(); if(!tracks.length) return;
+  let n;
+  if (repeat&&curIdx!==null) n=curIdx;
+  else if (shuffle) n=Math.floor(Math.random()*tracks.length);
+  else n=curIdx===null?0:(curIdx+1)%tracks.length;
+  playTrack(n);
+}
+function skipPrev() { const t=getTracks(); if(!t.length||curIdx===null) return; playTrack((curIdx-1+t.length)%t.length); }
+
+function setVol(v) {
+  vol=parseFloat(v);
+  if (ytOk&&ytP) ytP.setVolume(vol*100);
+  if (spToken&&spDev) spVol(vol);
+  if (scP) scP.setVolume(vol);
+}
+function toggleShuffle() { shuffle=!shuffle; document.getElementById('shuf-btn').style.color=shuffle?'var(--sp)':''; toast(shuffle?'Shuffle on':'Shuffle off'); }
+function toggleRepeat() { repeat=!repeat; document.getElementById('rep-btn').style.color=repeat?'var(--sp)':''; toast(repeat?'Ripeti on':'Ripeti off'); }
+
+// ─── PROGRESS ──────────────────────────────────────────────
+function startProgT() { stopProgT(); progT=setInterval(()=>{ if(!playing||platform!=='youtube'||!ytOk) return; try{updProg(ytP.getCurrentTime(),ytP.getDuration());}catch(e){} },500); }
+function stopProgT() { if(progT){clearInterval(progT);progT=null;} }
+function updProg(cur,tot) {
+  const pct=tot>0?(cur/tot)*100:0;
+  document.getElementById('prog-fill').style.width=pct+'%';
+  document.getElementById('t-cur').textContent=fmtT(cur);
+  document.getElementById('t-tot').textContent=fmtT(tot);
+}
+function seekClick(e) {
+  const r=document.getElementById('prog-wrap').getBoundingClientRect();
+  const pct=(e.clientX-r.left)/r.width;
+  if (platform==='youtube'&&ytOk) ytP.seekTo(pct*ytP.getDuration(),true);
+  if (platform==='soundcloud'&&scP) scP.seek(pct*scDur);
+}
+function fmtT(s) { s=Math.floor(s||0); return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; }
+
+// ─── URL PARSING ───────────────────────────────────────────
+function parseUrl(url) {
+  url=url.trim();
+  let m;
+  m=url.match(/spotify\.com\/track\/([A-Za-z0-9]+)/); if(m) return {type:'spotify',trackId:m[1]};
+  m=url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([A-Za-z0-9_-]{11})/); if(m) return {type:'youtube',videoId:m[1]};
+  if(url.includes('soundcloud.com/')) return {type:'soundcloud',scUrl:url};
+  return null;
+}
+
+// ─── ADD TRACK ─────────────────────────────────────────────
+async function addTrack() {
+  const url=document.getElementById('add-url').value.trim();
+  const titleIn=document.getElementById('add-title').value.trim();
+  const artistIn=document.getElementById('add-artist').value.trim();
+  const errEl=document.getElementById('add-err');
+  errEl.textContent='';
+  if(!url){errEl.textContent='Inserisci un URL';return;}
+  const parsed=parseUrl(url);
+  if(!parsed){errEl.textContent='URL non riconosciuto — Spotify, YouTube o SoundCloud.';return;}
+
+  const track={id:`t${Date.now()}`,...parsed,title:titleIn||defTitle(parsed.type),artist:artistIn||'',cover:'',duration:'--:--'};
+
+  if(parsed.type==='youtube') track.cover=`https://img.youtube.com/vi/${parsed.videoId}/mqdefault.jpg`;
+
+  if(parsed.type==='soundcloud'){
+    if(!window.SC){errEl.textContent='SoundCloud non configurato';return;}
+    errEl.textContent='⟳ Caricamento...';
+    try {
+      const d=await SC.get('/resolve',{url});
+      track.scTrackId=d.id; track.scUrl=`/tracks/${d.id}`;
+      track.title=titleIn||d.title||track.title;
+      track.artist=artistIn||d.user?.username||'';
+      track.cover=d.artwork_url?d.artwork_url.replace('-large','-t300x300'):'';
+      track.duration=fmtT((d.duration||0)/1000);
+      errEl.textContent='';
+    } catch(e){errEl.textContent='Errore SoundCloud. Verifica link e Client ID.';return;}
+  }
+
+  if(parsed.type==='spotify'&&spToken){
+    try{
+      const r=await spF(`https://api.spotify.com/v1/tracks/${parsed.trackId}`);
+      if(r.ok){const d=await r.json();track.title=titleIn||d.name||track.title;track.artist=artistIn||d.artists?.map(a=>a.name).join(', ')||'';track.cover=d.album?.images?.[0]?.url||'';track.duration=fmtT((d.duration_ms||0)/1000);}
+    }catch(e){}
+  }
+
+  const pl=pls.find(p=>p.id===activePl);
+  if(pl){pl.tracks.push(track);saveData();renderAll();}
+  document.getElementById('add-url').value='';
+  document.getElementById('add-title').value='';
+  document.getElementById('add-artist').value='';
+  closeAdd();
+  toast('Traccia aggiunta ✓');
+}
+function defTitle(t){return t==='spotify'?'Traccia Spotify':t==='youtube'?'Video YouTube':'Traccia SoundCloud';}
+
+function removeTrack(id){
+  const pl=pls.find(p=>p.id===activePl); if(!pl) return;
+  const idx=pl.tracks.findIndex(t=>t.id===id);
+  if(idx===curIdx){stopAll();stopProgT();curIdx=null;playing=false;updNP(null);updPlayUI();updProg(0,0);}
+  else if(curIdx!==null&&idx<curIdx) curIdx--;
+  pl.tracks=pl.tracks.filter(t=>t.id!==id);
+  saveData();renderAll();
+}
+
+// ─── PLAYLISTS ─────────────────────────────────────────────
+function switchPl(id){if(activePl===id)return;stopAll();stopProgT();activePl=id;curIdx=null;playing=false;platform=null;updNP(null);updPlayUI();updProg(0,0);saveData();renderAll();}
+function openNewPl(){document.getElementById('pl-modal').classList.remove('hidden');setTimeout(()=>document.getElementById('new-pl-name').focus(),80);}
+function closePlModal(){document.getElementById('pl-modal').classList.add('hidden');document.getElementById('new-pl-name').value='';}
+function createPl(){const n=document.getElementById('new-pl-name').value.trim();if(!n)return;const id=`pl${Date.now()}`;pls.push({id,name:n,tracks:[]});activePl=id;curIdx=null;playing=false;stopAll();stopProgT();updNP(null);updPlayUI();updProg(0,0);saveData();renderAll();closePlModal();}
+
+// ─── RENDER ────────────────────────────────────────────────
+function renderAll(){renderPills();renderPlTabs();renderTracks();document.getElementById('top-pl-name').textContent=pls.find(p=>p.id===activePl)?.name||'';}
+
+function renderPills(){
+  const spOk=!!spDev, ytOk2=ytOk, scOk=!!window.SC;
+  document.getElementById('pills').innerHTML=[
+    {cls:'sp',label:'Spotify',ok:spOk,action:spToken?(spOk?null:'Nessun device — apri Spotify'):'Tocca per accedere',onclick:spToken?null:'doSpotifyLogin()'},
+    {cls:'yt',label:'YouTube',ok:ytOk2},
+    {cls:'sc',label:'SoundCloud',ok:scOk,action:scOk?null:(cfg.scId?'Caricamento...':'Non configurato')},
+  ].map(x=>`<div class="pill ${x.cls} ${x.ok?'on':''}" ${x.onclick?`onclick="${x.onclick}"`:''}><div class="pill-dot"></div>${x.label} ${x.ok?'✓':x.action?`<span style="opacity:.6;font-weight:400">· ${x.action}</span>`:'○'}</div>`).join('');
+}
+
+function renderPlTabs(){
+  document.getElementById('pl-tabs').innerHTML=pls.map(p=>`<button class="pl-tab ${p.id===activePl?'active':''}" onclick="switchPl('${p.id}')">${esc(p.name)}</button>`).join('')+`<button class="pl-tab-add" onclick="openNewPl()">+ Lista</button>`;
+}
+
+function renderTracks(){
+  const tracks=getTracks(), el=document.getElementById('track-list');
+  if(!tracks.length){el.innerHTML=`<div class="empty-state"><div class="big">🎵</div><p>Nessuna traccia ancora.<br>Tocca <strong>Aggiungi</strong> per iniziare.<br><br><small style="color:var(--text3)">Tip: copia il link da Spotify/YouTube e incollalo qui</small></p></div>`;return;}
+  el.innerHTML=tracks.map((t,i)=>`
+    <div class="track-item ${i===curIdx?(playing?'playing':'active'):''}" onclick="trackTap(${i})">
+      <div class="track-thumb-wrap">
+        ${t.cover?`<img class="track-thumb" src="${esc(t.cover)}" loading="lazy" onerror="this.style.display='none'">`:`<div class="track-thumb-ph">${pEmoji(t.type)}</div>`}
+        ${i===curIdx&&playing?`<div class="playing-ind">▶</div>`:''}
+      </div>
+      <div class="track-body">
+        <div class="track-title">${esc(t.title)}</div>
+        <div class="track-sub">
+          <span class="track-artist">${esc(t.artist)}</span>
+          <span class="plat-badge ${t.type}">${pLabel(t.type)}</span>
+          ${t.duration!=='--:--'?`<span style="font-size:10px;color:var(--text3)">${esc(t.duration)}</span>`:''}
+        </div>
+      </div>
+      <button class="track-del" onclick="event.stopPropagation();removeTrack('${t.id}')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+      </button>
+    </div>`).join('');
+}
+
+let tapT=null;
+function trackTap(idx){
+  if(tapT){clearTimeout(tapT);tapT=null;playTrack(idx);return;}
+  tapT=setTimeout(()=>{tapT=null;if(curIdx===idx)togglePlay();else playTrack(idx);},220);
+}
+
+function updNP(t){
+  if(!t){
+    document.getElementById('np-art').className='np-thumb-ph';
+    document.getElementById('np-art').textContent='🎵';
+    document.getElementById('np-title').textContent='Nessuna traccia';
+    document.getElementById('np-title').style.color='var(--text3)';
+    document.getElementById('np-artist').textContent='';
+    document.getElementById('np-plat').textContent='';
+    document.getElementById('np-plat').className='np-plat';
+    return;
+  }
+  const artEl=document.getElementById('np-art');
+  if(t.cover){artEl.outerHTML=`<img class="np-thumb" id="np-art" src="${esc(t.cover)}" onerror="this.className='np-thumb-ph';this.textContent='${pEmoji(t.type)}'">`;} 
+  else{artEl.className='np-thumb-ph';artEl.textContent=pEmoji(t.type);}
+  document.getElementById('np-title').textContent=t.title;
+  document.getElementById('np-title').style.color='';
+  document.getElementById('np-artist').textContent=t.artist;
+  const pl=document.getElementById('np-plat');
+  pl.textContent=pLabel(t.type);
+  pl.className=`np-plat ${t.type}`;
+}
+
+function updPlayUI(){
+  document.getElementById('play-icon').innerHTML=playing?'<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>':'<path d="M8 5v14l11-7z"/>';
+  if('mediaSession'in navigator) navigator.mediaSession.playbackState=playing?'playing':'paused';
+}
+
+// ─── MEDIA SESSION ─────────────────────────────────────────
+function setupMS(){
+  if(!('mediaSession'in navigator))return;
+  navigator.mediaSession.setActionHandler('play',()=>{if(!playing)togglePlay();});
+  navigator.mediaSession.setActionHandler('pause',()=>{if(playing)togglePlay();});
+  navigator.mediaSession.setActionHandler('nexttrack',skipNext);
+  navigator.mediaSession.setActionHandler('previoustrack',skipPrev);
+}
+function updateMS(t){
+  if(!('mediaSession'in navigator))return;
+  navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:t.artist,artwork:t.cover?[{src:t.cover,sizes:'300x300',type:'image/jpeg'}]:[]});
+}
+
+// ─── ADD PANEL ─────────────────────────────────────────────
+function toggleAdd(){const p=document.getElementById('add-panel');p.classList.contains('open')?closeAdd():(p.classList.add('open'),document.getElementById('add-url').focus());}
+function closeAdd(){document.getElementById('add-panel').classList.remove('open');document.getElementById('add-err').textContent='';}
+
+// ─── HELPERS ───────────────────────────────────────────────
+function pLabel(t){return{spotify:'Spotify',youtube:'YouTube',soundcloud:'SoundCloud'}[t]||t;}
+function pEmoji(t){return{spotify:'🎵',youtube:'▶',soundcloud:'☁'}[t]||'🎵';}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+let _tt;
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(_tt);_tt=setTimeout(()=>el.classList.remove('show'),3000);}
+
+document.addEventListener('keydown',e=>{
+  if(document.activeElement?.tagName==='INPUT')return;
+  if(e.key===' '){e.preventDefault();togglePlay();}
+  if(e.key==='ArrowRight')skipNext();
+  if(e.key==='ArrowLeft')skipPrev();
+});
+document.getElementById('new-pl-name').addEventListener('keydown',e=>{if(e.key==='Enter')createPl();});
+</script>
+</body>
+</html>
